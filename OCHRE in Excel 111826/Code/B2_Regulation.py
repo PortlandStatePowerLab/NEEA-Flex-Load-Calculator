@@ -1252,7 +1252,7 @@ def resolve_capacity_mode(mode, up_cap, down_cap):
     return mode, up_cap, down_cap
 
 
-def _run_regulation(run_dir, manifest, run_id, sine_freq):
+def _run_regulation(run_dir, manifest, run_id, sine_freq, signal_override, tracking_only):
     started = perf_counter()
     baseline_csv, baseline_cap_csv, manifest_baseline, baseline_homes = load_baseline_run(run_id)
     homes = baseline_homes
@@ -1295,6 +1295,21 @@ def _run_regulation(run_dir, manifest, run_id, sine_freq):
     )
     
     output_times = regulation_window(baseline_cap_csv["Time"], CONFIG)
+    signal = load_reg_sig(CONFIG, sine_freq) if signal_override is None else signal_override
+    signal = signal.copy()
+    signal.index = pd.to_datetime(signal.index, errors="raise")
+    if signal.index.hasnans or not signal.index.is_unique:
+        raise ValueError("Regulation signal timestamps must be valid and unique")
+    if signal_override is not None:
+        if signal.empty:
+            raise ValueError("Regulation signal override is empty")
+        expected = output_times[output_times <= signal.index.max()]
+        if expected.empty or not signal.index.sort_values().equals(expected):
+            raise ValueError("Regulation signal override must cover an initial, contiguous portion of B2 reporting")
+        output_times = expected
+    signal = signal.reindex(output_times)
+    if not np.isfinite(signal.to_numpy(dtype=float)).all():
+        raise ValueError("Regulation signal must cover every B2 reporting timestamp")
     manifest["regulation_start"] = str(output_times[0])
     manifest["regulation_end_exclusive"] = str(
         output_times[-1] + pd.Timedelta(minutes=CONFIG["t_res"]))
@@ -1390,13 +1405,8 @@ def _run_regulation(run_dir, manifest, run_id, sine_freq):
     reporting_grid = sim_times[(sim_times >= output_times[0]) & (sim_times <= output_times[-1])]
     if not reporting_grid.equals(output_times):
         raise ValueError("Controlled reporting grid does not match B1")
-    signal = load_reg_sig(CONFIG, sine_freq).copy()
-    signal.index = pd.to_datetime(signal.index, errors="raise")
-    if not signal.index.is_unique:
-        raise ValueError("Duplicate regulation signal timestamps")
-    signal = signal.reindex(output_times)
-    if not np.isfinite(signal.to_numpy(dtype=float)).all():
-        raise ValueError("Regulation signal must cover every B1 reporting timestamp")
+    if tracking_only:
+        sim_times = sim_times[sim_times <= output_times[-1]]
     manifest["time_start"] = str(output_times[0])
     manifest["time_end"] = str(output_times[-1])
     manifest["time_steps"] = len(output_times)
@@ -1506,6 +1516,12 @@ def _run_regulation(run_dir, manifest, run_id, sine_freq):
                 sim_time,
             )
             
+            for home, result in zip(fleet_data, results):
+                if not result["success"]:
+                    raise RuntimeError(f"Update failed at {sim_time} for {home['path']}: {result['error']}")
+                if tracking_only:
+                    home["controlled"].results.clear()
+
             if reporting:
                 whole_controlled_kw = sum(
                     result["controlled_kw"] for result in results
@@ -1542,41 +1558,43 @@ def _run_regulation(run_dir, manifest, run_id, sine_freq):
             progress.update(1)
     export_started = perf_counter()
     manifest["timings_seconds"]["simulation"] = export_started - simulation_started
-    required_by_home = {}
-    with tqdm(
-        total=len(fleet_data),
-        desc="B2 finalizing homes",
-        unit="home",
-        file=sys.__stderr__,
-        dynamic_ncols=True,
-        bar_format=(
-            "{desc}: {percentage:3.0f}%|{bar}| "
-            "{n_fmt}/{total_fmt} "
-            "[Elapsed: {elapsed} | ETR: {remaining}]"
-        ),
-    ) as progress:
-        for home in fleet_data:
-            name = Path(home["path"]).name
-            frame, _, _ = home["controlled"].finalize()
-            required = ["Total Electric Power (kW)", "Total Electric Energy (kWh)"]
-            for end_use in home["home_info"]["participating_end_uses"]:
-                required.append(end_use + " Electric Power (kW)")
-            for end_use in ("EV", "Battery"):
-                if end_use in home["home_info"]["participating_end_uses"]:
-                    required.append(end_use + " SOC (-)")
-            frame = restore_time_column(frame, name)
-            frame = frame.loc[frame["Time"].isin(output_times)].copy()
-            frame = validate_results(frame, output_times, name, required)
-            # Retain temperatures and other diagnostics in addition to required power.
-            destination = run_dir / "homes" / name
-            destination.mkdir(parents=True, exist_ok=True)
-            frame.to_csv(destination / "home_controlled.csv", index=False)
-            required_by_home[name] = required
-            progress.update(1)
-    controlled_path = aggregate_results(homes, run_dir, output_times, required_by_home)
+    controlled_path = capacity_path = None
     capacities = pd.DataFrame(rows)
-    capacity_path = run_dir / "regulation_capacity.csv"
-    capacities.to_csv(capacity_path, index=False)
+    if not tracking_only:
+        required_by_home = {}
+        with tqdm(
+            total=len(fleet_data),
+            desc="B2 finalizing homes",
+            unit="home",
+            file=sys.__stderr__,
+            dynamic_ncols=True,
+            bar_format=(
+                "{desc}: {percentage:3.0f}%|{bar}| "
+                "{n_fmt}/{total_fmt} "
+                "[Elapsed: {elapsed} | ETR: {remaining}]"
+            ),
+        ) as progress:
+            for home in fleet_data:
+                name = Path(home["path"]).name
+                frame, _, _ = home["controlled"].finalize()
+                required = ["Total Electric Power (kW)", "Total Electric Energy (kWh)"]
+                for end_use in home["home_info"]["participating_end_uses"]:
+                    required.append(end_use + " Electric Power (kW)")
+                for end_use in ("EV", "Battery"):
+                    if end_use in home["home_info"]["participating_end_uses"]:
+                        required.append(end_use + " SOC (-)")
+                frame = restore_time_column(frame, name)
+                frame = frame.loc[frame["Time"].isin(output_times)].copy()
+                frame = validate_results(frame, output_times, name, required)
+                # Retain temperatures and other diagnostics in addition to required power.
+                destination = run_dir / "homes" / name
+                destination.mkdir(parents=True, exist_ok=True)
+                frame.to_csv(destination / "home_controlled.csv", index=False)
+                required_by_home[name] = required
+                progress.update(1)
+        controlled_path = aggregate_results(homes, run_dir, output_times, required_by_home)
+        capacity_path = run_dir / "regulation_capacity.csv"
+        capacities.to_csv(capacity_path, index=False)
     quantile = float(baseline_summary["capacity_availability_quantile"])
     tracking_path = run_dir / "regulation_tracking.csv"
     capacities.to_csv(tracking_path, index=False)
@@ -1604,8 +1622,8 @@ def _run_regulation(run_dir, manifest, run_id, sine_freq):
     return summary
 
 
-def main(baseline_run_id, sine_freq):
-    # print("Beginning Controlled simulation...")
+def main(baseline_run_id, sine_freq, *, signal_override=None, tracking_only=False, output_dir=None):
+    """Run B2, optionally using a timestamped signal and saving only fleet tracking."""
     if CONFIG is None:
         raise RuntimeError("Call config_loading() before main()")
     minimum_homes = CONFIG["MIN_INITIALIZED_HOMES"]
@@ -1625,24 +1643,28 @@ def main(baseline_run_id, sine_freq):
         raise ValueError("B1 baseline run must be complete")
     baseline_dir = run_dir
     run_id = "controlled_" + dt.datetime.now().strftime("%Y%m%d_%H%M%S_%f") + "_" + uuid.uuid4().hex[:8]
-    run_dir = baseline_dir / run_id
+    run_dir = baseline_dir / run_id if output_dir is None else Path(output_dir).resolve()
     run_dir.mkdir(exist_ok=False)
     lock_path = run_dir / "regulation.lock"
     with lock_path.open("x", encoding="utf-8") as stream:
         stream.write(str(os.getpid()))
     manifest = {"run_id": run_id, "baseline_run_id": baseline_manifest["run_id"],
                 "baseline_path": str(baseline_dir), "status": "running", "configuration": CONFIG,
+                "signal_override": signal_override is not None, "tracking_only": tracking_only,
                 "capacity_basis": "Instantaneous LU/S estimates; excludes response delay and sustained-service guarantees"}
     try:
         (run_dir / "regulation_manifest.json").write_text(
             json.dumps(manifest, indent=2, default=str), encoding="utf-8")
         with common.numerical_threads(CONFIG):
-            result = _run_regulation(run_dir, manifest, str(baseline_dir), sine_freq)
+            result = _run_regulation(
+                run_dir, manifest, str(baseline_dir), sine_freq, signal_override, tracking_only
+            )
         manifest["status"] = "complete"
         # print(f"Regulation results saved: {result['controlled_path']}", flush=True)
         return result, baseline_dir
-    except Exception as exc:
-        manifest.update(status="failed", error=repr(exc))
+    except BaseException as exc:
+        status = "interrupted" if isinstance(exc, KeyboardInterrupt) else "failed"
+        manifest.update(status=status, error=repr(exc))
         raise
     finally:
         try:

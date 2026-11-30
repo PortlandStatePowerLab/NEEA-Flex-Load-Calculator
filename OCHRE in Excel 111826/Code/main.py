@@ -85,11 +85,11 @@ def read_device_params(pyvals_sheet, selected_device):
         key = pyvals_sheet.range(f"B{row}").value
         cell = pyvals_sheet.range(f"C{row}")
         value = cell.value
-        if value is None or (isinstance(value, str) and not value.strip()):
+        if value is None or (isinstance(value, str) and not value.strip()) or key == 0:
             continue
         normalized_key = str(key or "").strip().casefold()
         efficiency = selected_device == "HPWH" and normalized_key in {"copuef", "cop", "rated cop"}
-        if not efficiency and normalized_key not in mapping:
+        if not efficiency and normalized_key not in mapping and not normalized_key == 0:
             raise ValueError(
                 f"Unknown {selected_device} parameter in 'Python Values'!B{row}: {key!r}"
             )

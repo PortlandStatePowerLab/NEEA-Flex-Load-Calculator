@@ -670,382 +670,382 @@ def load_configuration(Season, Weekday, Output_Folder):
     }
 
 
-def load_configuration_hardcoded():
-    #########################################
-    # USER SETTINGS
-    #########################################
+# def load_configuration_hardcoded():
+#     #########################################
+#     # USER SETTINGS
+#     #########################################
 
-    filename = 'Combo_WH_HVAC_Dryer_EV_Battery_TEST_3'
+#     filename = 'Combo_WH_HVAC_Dryer_EV_Battery_TEST_3'
 
-    Input_folder = "Combo Regulation All Input Files"
+#     Input_folder = "Combo Regulation All Input Files"
 
-    # Original OCHRE defaults folder
-    ochre_dir = Path(ochre.__file__).resolve().parent
-    DEFAULT_INPUT = ochre_dir / "defaults" / "Input Files"
-    # print("OCHRE installed at:", ochre_dir)
-    # print(DEFAULT_INPUT)
+#     # Original OCHRE defaults folder
+#     ochre_dir = Path(ochre.__file__).resolve().parent
+#     DEFAULT_INPUT = ochre_dir / "defaults" / "Input Files"
+#     # print("OCHRE installed at:", ochre_dir)
+#     # print(DEFAULT_INPUT)
 
-    DEFAULT_WEATHER = ochre_dir / "defaults" / "Weather" / "USA_OR_Portland.Intl.AP.726980_TMY3.epw"
-    # G4100510 is Multnomah county weather station, code will complain this is missing but it doesn't work if you actually try to use it
+#     DEFAULT_WEATHER = ochre_dir / "defaults" / "Weather" / "USA_OR_Portland.Intl.AP.726980_TMY3.epw"
+#     # G4100510 is Multnomah county weather station, code will complain this is missing but it doesn't work if you actually try to use it
 
-    # working folder
-    script_dir = os.path.dirname(os.path.abspath(__file__))
-    fl_dir = str(Path(script_dir).parent.parent)
-    WORKING_DIR = os.path.dirname(fl_dir)
-    INPUT_DIR = os.path.join(fl_dir, Input_folder, "bldg")
-    WEATHER_DIR = os.path.join(fl_dir, "Weather")
-    WEATHER_FILE = os.path.join(WEATHER_DIR, "USA_OR_Portland.Intl.AP.726980_TMY3.epw")
-    XML_ADDRESS = "home.xml"
-    CSV_ADDRESS = "in.schedules.csv"
+#     # working folder
+#     script_dir = os.path.dirname(os.path.abspath(__file__))
+#     fl_dir = str(Path(script_dir).parent.parent)
+#     WORKING_DIR = os.path.dirname(fl_dir)
+#     INPUT_DIR = os.path.join(fl_dir, Input_folder, "bldg")
+#     WEATHER_DIR = os.path.join(fl_dir, "Weather")
+#     WEATHER_FILE = os.path.join(WEATHER_DIR, "USA_OR_Portland.Intl.AP.726980_TMY3.epw")
+#     XML_ADDRESS = "home.xml"
+#     CSV_ADDRESS = "in.schedules.csv"
 
-    REG_TYPE = 'RegA'
-    # The calculator-owned signal folder is the direct parent of HPWH.
-    REG_DIR = os.path.join(script_dir, "Reg Sig")
-    REG_ADDRESS = f"{REG_TYPE}-ochre.csv"
+#     REG_TYPE = 'RegA'
+#     # The calculator-owned signal folder is the direct parent of HPWH.
+#     REG_DIR = os.path.join(script_dir, "Reg Sig")
+#     REG_ADDRESS = f"{REG_TYPE}-ochre.csv"
 
-    # Simulation parameters
-    Start = dt.datetime(2018, 8, 11, 0, 0)
-    Duration = 2  # days
-    t_res = 1  # minutes
+#     # Simulation parameters
+#     Start = dt.datetime(2018, 8, 11, 0, 0)
+#     Duration = 2  # days
+#     t_res = 1  # minutes
 
-    # NUM_HOMES = 10
+#     # NUM_HOMES = 10
 
-    # B3 receives its directional regulation capacities from B2's baseline run.
+#     # B3 receives its directional regulation capacities from B2's baseline run.
 
-    # Controller hold; physical OCHRE cycling limits remain enforced.
-    MIN_HOLD_MINUTES = 1
-    MIN_HOLD_STEPS = max(1, round(MIN_HOLD_MINUTES / t_res))
-    CONTROL_INTERVAL_MINUTES = 1
-    CONTROL_INTERVAL_STEPS = max(1, round(CONTROL_INTERVAL_MINUTES / t_res))
-    ACTIVE_POWER_THRESHOLD_KW = 0.1
-    EXPECTED_ON_POWER_KW = 0.5
-    # Partial corrections reduce hunting when thermal response estimates and
-    # delayed activations differ from the power delivered next minute.
-    # Set to 1.0 to reproduce the previous full-error correction.
-    FEEDBACK_GAIN = 0.8
-    TRACKING_DEADBAND_KW = 0.25
-    # None lets B2 use the full directional capacity span. A fixed 10 kW
-    # fleet-wide limit prevented large fleets from following fast signals.
-    # Set a finite nonnegative kW value to study an explicit dispatch limit.
-    MAX_RESPONSE_CHANGE_KW_PER_INTERVAL = None
+#     # Controller hold; physical OCHRE cycling limits remain enforced.
+#     MIN_HOLD_MINUTES = 1
+#     MIN_HOLD_STEPS = max(1, round(MIN_HOLD_MINUTES / t_res))
+#     CONTROL_INTERVAL_MINUTES = 1
+#     CONTROL_INTERVAL_STEPS = max(1, round(CONTROL_INTERVAL_MINUTES / t_res))
+#     ACTIVE_POWER_THRESHOLD_KW = 0.1
+#     EXPECTED_ON_POWER_KW = 0.5
+#     # Partial corrections reduce hunting when thermal response estimates and
+#     # delayed activations differ from the power delivered next minute.
+#     # Set to 1.0 to reproduce the previous full-error correction.
+#     FEEDBACK_GAIN = 0.8
+#     TRACKING_DEADBAND_KW = 0.25
+#     # None lets B2 use the full directional capacity span. A fixed 10 kW
+#     # fleet-wide limit prevented large fleets from following fast signals.
+#     # Set a finite nonnegative kW value to study an explicit dispatch limit.
+#     MAX_RESPONSE_CHANGE_KW_PER_INTERVAL = None
 
-    # WH control parameters (Â°F)
-    # GE - Grid Emergency, CP - Critical Peak, Shed
-    WH_Tcontrol_GEF = 90
-    WH_Tcontrol_GEdeadbandF = 10
-    WH_Tcontrol_CPF = 120
-    WH_Tcontrol_CPdeadbandF = 10
-    WH_Tcontrol_SHEDF = 126
-    WH_Tcontrol_deadbandF = 10
-    # ALU - Advanced load up, LOAD - Load up
-    WH_Tcontrol_ALUF = 140
-    WH_Tcontrol_ALUdeadbandF = 2
-    WH_Tcontrol_LOADF = 130
-    WH_Tcontrol_LOADdeadbandF = 2
+#     # WH control parameters (Â°F)
+#     # GE - Grid Emergency, CP - Critical Peak, Shed
+#     WH_Tcontrol_GEF = 90
+#     WH_Tcontrol_GEdeadbandF = 10
+#     WH_Tcontrol_CPF = 120
+#     WH_Tcontrol_CPdeadbandF = 10
+#     WH_Tcontrol_SHEDF = 126
+#     WH_Tcontrol_deadbandF = 10
+#     # ALU - Advanced load up, LOAD - Load up
+#     WH_Tcontrol_ALUF = 140
+#     WH_Tcontrol_ALUdeadbandF = 2
+#     WH_Tcontrol_LOADF = 130
+#     WH_Tcontrol_LOADdeadbandF = 2
 
-    WH_TbaselineF = 130
-    WH_TdeadbandF = 7
-    WH_Tinit = 130
+#     WH_TbaselineF = 130
+#     WH_TdeadbandF = 7
+#     WH_Tinit = 130
 
-    # Response time in seconds
-    WH_RESPONSE_MIN = 30
-    WH_RESPONSE_MAX = 90
+#     # Response time in seconds
+#     WH_RESPONSE_MIN = 30
+#     WH_RESPONSE_MAX = 90
 
-    count = 0
+#     count = 0
 
-    # AC control parameters (Â°F)
-    # GE - Grid Emergency, CP - Critical Peak, Shed
-    AC_Tcontrol_GEF = 95
-    AC_Tcontrol_GEdeadbandF = 4
-    AC_Tcontrol_CPF = 80
-    AC_Tcontrol_CPdeadbandF = 4
-    AC_Tcontrol_SHEDF = 76
-    AC_Tcontrol_deadbandF = 4
-    # ALU - Advanced load up, LOAD - Load up
-    AC_Tcontrol_ALUF = 64
-    AC_Tcontrol_ALUdeadbandF = 2
-    AC_Tcontrol_LOADF = 68
-    AC_Tcontrol_LOADdeadbandF = 2
+#     # AC control parameters (Â°F)
+#     # GE - Grid Emergency, CP - Critical Peak, Shed
+#     AC_Tcontrol_GEF = 95
+#     AC_Tcontrol_GEdeadbandF = 4
+#     AC_Tcontrol_CPF = 80
+#     AC_Tcontrol_CPdeadbandF = 4
+#     AC_Tcontrol_SHEDF = 76
+#     AC_Tcontrol_deadbandF = 4
+#     # ALU - Advanced load up, LOAD - Load up
+#     AC_Tcontrol_ALUF = 64
+#     AC_Tcontrol_ALUdeadbandF = 2
+#     AC_Tcontrol_LOADF = 68
+#     AC_Tcontrol_LOADdeadbandF = 2
 
-    AC_TbaselineF = 72
-    AC_TdeadbandF = 2
-    AC_TinitF = 72
+#     AC_TbaselineF = 72
+#     AC_TdeadbandF = 2
+#     AC_TinitF = 72
 
-    # Heating control parameters (Â°F)
-    # GE - Grid Emergency, CP - Critical Peak, Shed
-    HEAT_Tcontrol_GEF = 45
-    HEAT_Tcontrol_GEdeadbandF = 4
-    HEAT_Tcontrol_CPF = 60
-    HEAT_Tcontrol_CPdeadbandF = 4
-    HEAT_Tcontrol_SHEDF = 64
-    HEAT_Tcontrol_deadbandF = 4
-    # ALU - Advanced load up, LOAD - Load up
-    HEAT_Tcontrol_ALUF = 76
-    HEAT_Tcontrol_ALUdeadbandF = 2
-    HEAT_Tcontrol_LOADF = 72
-    HEAT_Tcontrol_LOADdeadbandF = 2
+#     # Heating control parameters (Â°F)
+#     # GE - Grid Emergency, CP - Critical Peak, Shed
+#     HEAT_Tcontrol_GEF = 45
+#     HEAT_Tcontrol_GEdeadbandF = 4
+#     HEAT_Tcontrol_CPF = 60
+#     HEAT_Tcontrol_CPdeadbandF = 4
+#     HEAT_Tcontrol_SHEDF = 64
+#     HEAT_Tcontrol_deadbandF = 4
+#     # ALU - Advanced load up, LOAD - Load up
+#     HEAT_Tcontrol_ALUF = 76
+#     HEAT_Tcontrol_ALUdeadbandF = 2
+#     HEAT_Tcontrol_LOADF = 72
+#     HEAT_Tcontrol_LOADdeadbandF = 2
 
-    HEAT_TbaselineF = 68
-    HEAT_TdeadbandF = 2
-    HEAT_TinitF = 68
+#     HEAT_TbaselineF = 68
+#     HEAT_TdeadbandF = 2
+#     HEAT_TinitF = 68
 
-    # Response time in seconds
-    HVAC_RESPONSE_MIN = 30
-    HVAC_RESPONSE_MAX = 90
+#     # Response time in seconds
+#     HVAC_RESPONSE_MIN = 30
+#     HVAC_RESPONSE_MAX = 90
 
-    # Dryer duty cycle parameters, dryers can't load up only curtail power
-    dryer_duty_cycle_shed = 0.5
-    dryer_duty_cycle_cp = 0.25
-    dryer_duty_cycle_ge = 0
+#     # Dryer duty cycle parameters, dryers can't load up only curtail power
+#     dryer_duty_cycle_shed = 0.5
+#     dryer_duty_cycle_cp = 0.25
+#     dryer_duty_cycle_ge = 0
 
-    # EV Control Settings
-    DEFAULT_CHARGER_POWER_KW = 11.5 # Fallback 1.6 for Level 1, 5.6 for Level 2 (Dynamically checked per home below)
-    DEFAULT_CAPACITY_KWH = 60.0 # Fallback capacity if missing from HPXML
-    EV_SHED_PCT = 0.5
-    EV_CP_PCT = 0.25
-    EV_GE_PCT = 0
+#     # EV Control Settings
+#     DEFAULT_CHARGER_POWER_KW = 11.5 # Fallback 1.6 for Level 1, 5.6 for Level 2 (Dynamically checked per home below)
+#     DEFAULT_CAPACITY_KWH = 60.0 # Fallback capacity if missing from HPXML
+#     EV_SHED_PCT = 0.5
+#     EV_CP_PCT = 0.25
+#     EV_GE_PCT = 0
 
-    # Battery Control Settings
-    BATTERY_PARAMS = {
-        "capacity_kwh": 10,         # Usable energy capacity in kWh
-        "capacity": 1.0,            # Max continuous power rating in kW
-        "efficiency": 0.98,         # Discharging efficiency
-        "efficiency_charge": 0.98,  # Charging efficiency
-        "soc_init": 0.5,            # Start at 50% SOC
-        "soc_min": 0.0,             # Minimum allowable SOC
-        "soc_max": 1.0,             # Maximum allowable SOC
-    }
+#     # Battery Control Settings
+#     BATTERY_PARAMS = {
+#         "capacity_kwh": 10,         # Usable energy capacity in kWh
+#         "capacity": 1.0,            # Max continuous power rating in kW
+#         "efficiency": 0.98,         # Discharging efficiency
+#         "efficiency_charge": 0.98,  # Charging efficiency
+#         "soc_init": 0.5,            # Start at 50% SOC
+#         "soc_min": 0.0,             # Minimum allowable SOC
+#         "soc_max": 1.0,             # Maximum allowable SOC
+#     }
 
-    # Control commands in kW (+ is charging/Load Up, - is discharging/Shed)
-    P_Battery_ALU_KW = 1.0 * BATTERY_PARAMS['capacity']        # Charge battery ALU
-    P_Battery_LU_KW = 0.25 * BATTERY_PARAMS['capacity']        # Charge battery LU
-    P_Battery_SHED_KW = -0.25 * BATTERY_PARAMS['capacity']     # Discharge battery Shed
-    P_Battery_CP_KW = -0.5 * BATTERY_PARAMS['capacity']        # Discharge battery CP
-    P_Battery_GE_KW = -1.0 * BATTERY_PARAMS['capacity']        # Discharge battery GE
-    P_Battery_IDLE_KW = 0.0                                    # Idle
-
-
-    # ---------------------------------------------------------
-    # LOAD DEVICES FROM CSV
-    # ---------------------------------------------------------
-    devices_file = os.path.join(script_dir, "B0_Devices.csv")
-    try:
-        df_devices = pd.read_csv(devices_file)
-        # Convert to dictionary mapping 'Device' to 'Simulation'
-        device_sim_map = dict(zip(df_devices['Device'], df_devices['Simulation']))
-    except FileNotFoundError:
-        print(f"[WARNING] {devices_file} not found. Defaulting to OFF.")
-        device_sim_map = {}
-
-    WH_SIMULATION = device_sim_map.get("WH", "OFF")
-    HVAC_SIMULATION = device_sim_map.get("HVAC", "OFF")
-    DRYER_SIMULATION = device_sim_map.get("Dryer", "OFF")
-    EV_SIMULATION = device_sim_map.get("EV", "OFF")
-    BATTERY_SIMULATION = device_sim_map.get("Battery", "OFF")
-
-    #########################################
-    # TEMPERATURE CONVERSIONS F to C
-    #########################################
-
-    WH_Tcontrol_GEC = f_to_c(WH_Tcontrol_GEF)
-    WH_Tcontrol_GEdeadbandC = f_to_c_DB(WH_Tcontrol_GEdeadbandF)
-    WH_Tcontrol_CPC = f_to_c(WH_Tcontrol_CPF)
-    WH_Tcontrol_CPdeadbandC = f_to_c_DB(WH_Tcontrol_CPdeadbandF)
-    WH_Tcontrol_SHEDC = f_to_c(WH_Tcontrol_SHEDF)
-    WH_Tcontrol_deadbandC = f_to_c_DB(WH_Tcontrol_deadbandF)
-
-    WH_Tcontrol_ALUC = f_to_c(WH_Tcontrol_ALUF)
-    WH_Tcontrol_ALUdeadbandC = f_to_c_DB(WH_Tcontrol_ALUdeadbandF)
-    WH_Tcontrol_LOADC = f_to_c(WH_Tcontrol_LOADF)
-    WH_Tcontrol_LOADdeadbandC = f_to_c_DB(WH_Tcontrol_LOADdeadbandF)
-
-    WH_TbaselineC = f_to_c(WH_TbaselineF)
-    WH_TdeadbandC = f_to_c_DB(WH_TdeadbandF)
-    WH_TinitC = f_to_c(WH_Tinit)
+#     # Control commands in kW (+ is charging/Load Up, - is discharging/Shed)
+#     P_Battery_ALU_KW = 1.0 * BATTERY_PARAMS['capacity']        # Charge battery ALU
+#     P_Battery_LU_KW = 0.25 * BATTERY_PARAMS['capacity']        # Charge battery LU
+#     P_Battery_SHED_KW = -0.25 * BATTERY_PARAMS['capacity']     # Discharge battery Shed
+#     P_Battery_CP_KW = -0.5 * BATTERY_PARAMS['capacity']        # Discharge battery CP
+#     P_Battery_GE_KW = -1.0 * BATTERY_PARAMS['capacity']        # Discharge battery GE
+#     P_Battery_IDLE_KW = 0.0                                    # Idle
 
 
-    AC_Tcontrol_GEC = f_to_c(AC_Tcontrol_GEF)
-    AC_Tcontrol_GEdeadbandC = f_to_c_DB(AC_Tcontrol_GEdeadbandF)
-    AC_Tcontrol_CPC = f_to_c(AC_Tcontrol_CPF)
-    AC_Tcontrol_CPdeadbandC = f_to_c_DB(AC_Tcontrol_CPdeadbandF)
-    AC_Tcontrol_SHEDC = f_to_c(AC_Tcontrol_SHEDF)
-    AC_Tcontrol_deadbandC = f_to_c_DB(AC_Tcontrol_deadbandF)
+#     # ---------------------------------------------------------
+#     # LOAD DEVICES FROM CSV
+#     # ---------------------------------------------------------
+#     devices_file = os.path.join(script_dir, "B0_Devices.csv")
+#     try:
+#         df_devices = pd.read_csv(devices_file)
+#         # Convert to dictionary mapping 'Device' to 'Simulation'
+#         device_sim_map = dict(zip(df_devices['Device'], df_devices['Simulation']))
+#     except FileNotFoundError:
+#         print(f"[WARNING] {devices_file} not found. Defaulting to OFF.")
+#         device_sim_map = {}
 
-    AC_Tcontrol_ALUC = f_to_c(AC_Tcontrol_ALUF)
-    AC_Tcontrol_ALUdeadbandC = f_to_c_DB(AC_Tcontrol_ALUdeadbandF)
-    AC_Tcontrol_LOADC = f_to_c(AC_Tcontrol_LOADF)
-    AC_Tcontrol_LOADdeadbandC = f_to_c_DB(AC_Tcontrol_LOADdeadbandF)
+#     WH_SIMULATION = device_sim_map.get("WH", "OFF")
+#     HVAC_SIMULATION = device_sim_map.get("HVAC", "OFF")
+#     DRYER_SIMULATION = device_sim_map.get("Dryer", "OFF")
+#     EV_SIMULATION = device_sim_map.get("EV", "OFF")
+#     BATTERY_SIMULATION = device_sim_map.get("Battery", "OFF")
 
-    AC_TbaselineC = f_to_c(AC_TbaselineF)
-    AC_TdeadbandC = f_to_c_DB(AC_TdeadbandF)
-    AC_TinitC = f_to_c(AC_TinitF)
+#     #########################################
+#     # TEMPERATURE CONVERSIONS F to C
+#     #########################################
+
+#     WH_Tcontrol_GEC = f_to_c(WH_Tcontrol_GEF)
+#     WH_Tcontrol_GEdeadbandC = f_to_c_DB(WH_Tcontrol_GEdeadbandF)
+#     WH_Tcontrol_CPC = f_to_c(WH_Tcontrol_CPF)
+#     WH_Tcontrol_CPdeadbandC = f_to_c_DB(WH_Tcontrol_CPdeadbandF)
+#     WH_Tcontrol_SHEDC = f_to_c(WH_Tcontrol_SHEDF)
+#     WH_Tcontrol_deadbandC = f_to_c_DB(WH_Tcontrol_deadbandF)
+
+#     WH_Tcontrol_ALUC = f_to_c(WH_Tcontrol_ALUF)
+#     WH_Tcontrol_ALUdeadbandC = f_to_c_DB(WH_Tcontrol_ALUdeadbandF)
+#     WH_Tcontrol_LOADC = f_to_c(WH_Tcontrol_LOADF)
+#     WH_Tcontrol_LOADdeadbandC = f_to_c_DB(WH_Tcontrol_LOADdeadbandF)
+
+#     WH_TbaselineC = f_to_c(WH_TbaselineF)
+#     WH_TdeadbandC = f_to_c_DB(WH_TdeadbandF)
+#     WH_TinitC = f_to_c(WH_Tinit)
 
 
-    HEAT_Tcontrol_GEC = f_to_c(HEAT_Tcontrol_GEF)
-    HEAT_Tcontrol_GEdeadbandC = f_to_c_DB(HEAT_Tcontrol_GEdeadbandF)
-    HEAT_Tcontrol_CPC = f_to_c(HEAT_Tcontrol_CPF)
-    HEAT_Tcontrol_CPdeadbandC = f_to_c_DB(HEAT_Tcontrol_CPdeadbandF)
-    HEAT_Tcontrol_SHEDC = f_to_c(HEAT_Tcontrol_SHEDF)
-    HEAT_Tcontrol_deadbandC = f_to_c_DB(HEAT_Tcontrol_deadbandF)
+#     AC_Tcontrol_GEC = f_to_c(AC_Tcontrol_GEF)
+#     AC_Tcontrol_GEdeadbandC = f_to_c_DB(AC_Tcontrol_GEdeadbandF)
+#     AC_Tcontrol_CPC = f_to_c(AC_Tcontrol_CPF)
+#     AC_Tcontrol_CPdeadbandC = f_to_c_DB(AC_Tcontrol_CPdeadbandF)
+#     AC_Tcontrol_SHEDC = f_to_c(AC_Tcontrol_SHEDF)
+#     AC_Tcontrol_deadbandC = f_to_c_DB(AC_Tcontrol_deadbandF)
 
-    HEAT_Tcontrol_ALUC = f_to_c(HEAT_Tcontrol_ALUF)
-    HEAT_Tcontrol_ALUdeadbandC = f_to_c_DB(HEAT_Tcontrol_ALUdeadbandF)
-    HEAT_Tcontrol_LOADC = f_to_c(HEAT_Tcontrol_LOADF)
-    HEAT_Tcontrol_LOADdeadbandC = f_to_c_DB(HEAT_Tcontrol_LOADdeadbandF)
+#     AC_Tcontrol_ALUC = f_to_c(AC_Tcontrol_ALUF)
+#     AC_Tcontrol_ALUdeadbandC = f_to_c_DB(AC_Tcontrol_ALUdeadbandF)
+#     AC_Tcontrol_LOADC = f_to_c(AC_Tcontrol_LOADF)
+#     AC_Tcontrol_LOADdeadbandC = f_to_c_DB(AC_Tcontrol_LOADdeadbandF)
 
-    HEAT_TbaselineC = f_to_c(HEAT_TbaselineF)
-    HEAT_TdeadbandC = f_to_c_DB(HEAT_TdeadbandF)
-    HEAT_TinitC = f_to_c(HEAT_TinitF)
+#     AC_TbaselineC = f_to_c(AC_TbaselineF)
+#     AC_TdeadbandC = f_to_c_DB(AC_TdeadbandF)
+#     AC_TinitC = f_to_c(AC_TinitF)
 
 
-    # Cancel if failures > discovered homes - this target.
-    # The inclusive comparison requires MORE than this many successes.
-    MIN_INITIALIZED_HOMES = 430
-    RELIABLE_CAPACITY_QUANTILE = 0.10
+#     HEAT_Tcontrol_GEC = f_to_c(HEAT_Tcontrol_GEF)
+#     HEAT_Tcontrol_GEdeadbandC = f_to_c_DB(HEAT_Tcontrol_GEdeadbandF)
+#     HEAT_Tcontrol_CPC = f_to_c(HEAT_Tcontrol_CPF)
+#     HEAT_Tcontrol_CPdeadbandC = f_to_c_DB(HEAT_Tcontrol_CPdeadbandF)
+#     HEAT_Tcontrol_SHEDC = f_to_c(HEAT_Tcontrol_SHEDF)
+#     HEAT_Tcontrol_deadbandC = f_to_c_DB(HEAT_Tcontrol_deadbandF)
 
-    # Keep existing setting names so callers can migrate incrementally.
-    return {
-        "filename": filename,
-        "Input_folder": Input_folder,
-        "DEFAULT_INPUT": DEFAULT_INPUT,
-        "DEFAULT_WEATHER": DEFAULT_WEATHER,
-        "script_dir": script_dir,
-        "fl_dir": fl_dir,
-        "WORKING_DIR": WORKING_DIR,
-        "INPUT_DIR": INPUT_DIR,
-        "WEATHER_DIR": WEATHER_DIR,
-        "WEATHER_FILE": WEATHER_FILE,
-        "XML_ADDRESS": XML_ADDRESS,
-        "CSV_ADDRESS": CSV_ADDRESS,
-        "Start": Start,
-        "Duration": Duration,
-        "t_res": t_res,
-        "WH_Tcontrol_GEF": WH_Tcontrol_GEF,
-        "WH_Tcontrol_GEdeadbandF": WH_Tcontrol_GEdeadbandF,
-        "WH_Tcontrol_CPF": WH_Tcontrol_CPF,
-        "WH_Tcontrol_CPdeadbandF": WH_Tcontrol_CPdeadbandF,
-        "WH_Tcontrol_SHEDF": WH_Tcontrol_SHEDF,
-        "WH_Tcontrol_deadbandF": WH_Tcontrol_deadbandF,
-        "WH_Tcontrol_ALUF": WH_Tcontrol_ALUF,
-        "WH_Tcontrol_ALUdeadbandF": WH_Tcontrol_ALUdeadbandF,
-        "WH_Tcontrol_LOADF": WH_Tcontrol_LOADF,
-        "WH_Tcontrol_LOADdeadbandF": WH_Tcontrol_LOADdeadbandF,
-        "WH_TbaselineF": WH_TbaselineF,
-        "WH_TdeadbandF": WH_TdeadbandF,
-        "WH_Tinit": WH_Tinit,
-        "WH_RESPONSE_MIN": WH_RESPONSE_MIN,
-        "WH_RESPONSE_MAX": WH_RESPONSE_MAX,
-        "AC_Tcontrol_GEF": AC_Tcontrol_GEF,
-        "AC_Tcontrol_GEdeadbandF": AC_Tcontrol_GEdeadbandF,
-        "AC_Tcontrol_CPF": AC_Tcontrol_CPF,
-        "AC_Tcontrol_CPdeadbandF": AC_Tcontrol_CPdeadbandF,
-        "AC_Tcontrol_SHEDF": AC_Tcontrol_SHEDF,
-        "AC_Tcontrol_deadbandF": AC_Tcontrol_deadbandF,
-        "AC_Tcontrol_ALUF": AC_Tcontrol_ALUF,
-        "AC_Tcontrol_ALUdeadbandF": AC_Tcontrol_ALUdeadbandF,
-        "AC_Tcontrol_LOADF": AC_Tcontrol_LOADF,
-        "AC_Tcontrol_LOADdeadbandF": AC_Tcontrol_LOADdeadbandF,
-        "AC_TbaselineF": AC_TbaselineF,
-        "AC_TdeadbandF": AC_TdeadbandF,
-        "AC_TinitF": AC_TinitF,
-        "HEAT_Tcontrol_GEF": HEAT_Tcontrol_GEF,
-        "HEAT_Tcontrol_GEdeadbandF": HEAT_Tcontrol_GEdeadbandF,
-        "HEAT_Tcontrol_CPF": HEAT_Tcontrol_CPF,
-        "HEAT_Tcontrol_CPdeadbandF": HEAT_Tcontrol_CPdeadbandF,
-        "HEAT_Tcontrol_SHEDF": HEAT_Tcontrol_SHEDF,
-        "HEAT_Tcontrol_deadbandF": HEAT_Tcontrol_deadbandF,
-        "HEAT_Tcontrol_ALUF": HEAT_Tcontrol_ALUF,
-        "HEAT_Tcontrol_ALUdeadbandF": HEAT_Tcontrol_ALUdeadbandF,
-        "HEAT_Tcontrol_LOADF": HEAT_Tcontrol_LOADF,
-        "HEAT_Tcontrol_LOADdeadbandF": HEAT_Tcontrol_LOADdeadbandF,
-        "HEAT_TbaselineF": HEAT_TbaselineF,
-        "HEAT_TdeadbandF": HEAT_TdeadbandF,
-        "HEAT_TinitF": HEAT_TinitF,
-        "HVAC_RESPONSE_MIN": HVAC_RESPONSE_MIN,
-        "HVAC_RESPONSE_MAX": HVAC_RESPONSE_MAX,
-        "dryer_duty_cycle_shed": dryer_duty_cycle_shed,
-        "dryer_duty_cycle_cp": dryer_duty_cycle_cp,
-        "dryer_duty_cycle_ge": dryer_duty_cycle_ge,
-        "DEFAULT_CHARGER_POWER_KW": DEFAULT_CHARGER_POWER_KW,
-        "DEFAULT_CAPACITY_KWH": DEFAULT_CAPACITY_KWH,
-        "EV_SHED_PCT": EV_SHED_PCT,
-        "EV_CP_PCT": EV_CP_PCT,
-        "EV_GE_PCT": EV_GE_PCT,
-        "BATTERY_PARAMS": BATTERY_PARAMS,
-        "P_Battery_ALU_KW": P_Battery_ALU_KW,
-        "P_Battery_LU_KW": P_Battery_LU_KW,
-        "P_Battery_SHED_KW": P_Battery_SHED_KW,
-        "P_Battery_CP_KW": P_Battery_CP_KW,
-        "P_Battery_GE_KW": P_Battery_GE_KW,
-        "P_Battery_IDLE_KW": P_Battery_IDLE_KW,
-        "WH_SIMULATION": WH_SIMULATION,
-        "HVAC_SIMULATION": HVAC_SIMULATION,
-        "DRYER_SIMULATION": DRYER_SIMULATION,
-        "EV_SIMULATION": EV_SIMULATION,
-        "BATTERY_SIMULATION": BATTERY_SIMULATION,
-        "WH_Tcontrol_GEC": WH_Tcontrol_GEC,
-        "WH_Tcontrol_GEdeadbandC": WH_Tcontrol_GEdeadbandC,
-        "WH_Tcontrol_CPC": WH_Tcontrol_CPC,
-        "WH_Tcontrol_CPdeadbandC": WH_Tcontrol_CPdeadbandC,
-        "WH_Tcontrol_SHEDC": WH_Tcontrol_SHEDC,
-        "WH_Tcontrol_deadbandC": WH_Tcontrol_deadbandC,
-        "WH_Tcontrol_ALUC": WH_Tcontrol_ALUC,
-        "WH_Tcontrol_ALUdeadbandC": WH_Tcontrol_ALUdeadbandC,
-        "WH_Tcontrol_LOADC": WH_Tcontrol_LOADC,
-        "WH_Tcontrol_LOADdeadbandC": WH_Tcontrol_LOADdeadbandC,
-        "WH_TbaselineC": WH_TbaselineC,
-        "WH_TdeadbandC": WH_TdeadbandC,
-        "WH_TinitC": WH_TinitC,
-        "AC_Tcontrol_GEC": AC_Tcontrol_GEC,
-        "AC_Tcontrol_GEdeadbandC": AC_Tcontrol_GEdeadbandC,
-        "AC_Tcontrol_CPC": AC_Tcontrol_CPC,
-        "AC_Tcontrol_CPdeadbandC": AC_Tcontrol_CPdeadbandC,
-        "AC_Tcontrol_SHEDC": AC_Tcontrol_SHEDC,
-        "AC_Tcontrol_deadbandC": AC_Tcontrol_deadbandC,
-        "AC_Tcontrol_ALUC": AC_Tcontrol_ALUC,
-        "AC_Tcontrol_ALUdeadbandC": AC_Tcontrol_ALUdeadbandC,
-        "AC_Tcontrol_LOADC": AC_Tcontrol_LOADC,
-        "AC_Tcontrol_LOADdeadbandC": AC_Tcontrol_LOADdeadbandC,
-        "AC_TbaselineC": AC_TbaselineC,
-        "AC_TdeadbandC": AC_TdeadbandC,
-        "AC_TinitC": AC_TinitC,
-        "HEAT_Tcontrol_GEC": HEAT_Tcontrol_GEC,
-        "HEAT_Tcontrol_GEdeadbandC": HEAT_Tcontrol_GEdeadbandC,
-        "HEAT_Tcontrol_CPC": HEAT_Tcontrol_CPC,
-        "HEAT_Tcontrol_CPdeadbandC": HEAT_Tcontrol_CPdeadbandC,
-        "HEAT_Tcontrol_SHEDC": HEAT_Tcontrol_SHEDC,
-        "HEAT_Tcontrol_deadbandC": HEAT_Tcontrol_deadbandC,
-        "HEAT_Tcontrol_ALUC": HEAT_Tcontrol_ALUC,
-        "HEAT_Tcontrol_ALUdeadbandC": HEAT_Tcontrol_ALUdeadbandC,
-        "HEAT_Tcontrol_LOADC": HEAT_Tcontrol_LOADC,
-        "HEAT_Tcontrol_LOADdeadbandC": HEAT_Tcontrol_LOADdeadbandC,
-        "HEAT_TbaselineC": HEAT_TbaselineC,
-        "HEAT_TdeadbandC": HEAT_TdeadbandC,
-        "HEAT_TinitC": HEAT_TinitC,
-        "REG_TYPE": REG_TYPE,
-        "REG_SIGNAL": REG_SIGNAL,
-        "MIN_HOLD_STEPS": MIN_HOLD_STEPS,
-        "MIN_HOLD_MINUTES": MIN_HOLD_MINUTES,
-        "CONTROL_INTERVAL_STEPS": CONTROL_INTERVAL_STEPS,
-        "ACTIVE_POWER_THRESHOLD_KW": ACTIVE_POWER_THRESHOLD_KW,
-        "EXPECTED_ON_POWER_KW": EXPECTED_ON_POWER_KW,
-        "FEEDBACK_GAIN": FEEDBACK_GAIN,
-        "REGULATION_CAPACITY_FRACTION": 1.0,
-        "REGULATION_CAPACITY_MODE": "asymmetric",
-        "ENERGY_AWARE_DISPATCH": True,
-        "ENERGY_RECOVERY_HOURS": 2.0,
-        "CONTINUOUS_POWER_CONTROL": True,
-        "CAUSAL_LOOKAHEAD": True,
-        "TRACKING_DEADBAND_KW": TRACKING_DEADBAND_KW,
-        "MAX_RESPONSE_CHANGE_KW_PER_INTERVAL": MAX_RESPONSE_CHANGE_KW_PER_INTERVAL,
-        "RELIABLE_CAPACITY_QUANTILE": RELIABLE_CAPACITY_QUANTILE,
-        "MIN_INITIALIZED_HOMES": MIN_INITIALIZED_HOMES,
-        # Runtime settings do not change the physical model or control cadence.
-        "FLEET_WORKERS": 8,
-        "NUMERICAL_THREADS": 2,
-        "REG_DIR": REG_DIR,
-        "REG_ADDRESS": REG_ADDRESS,
-    }
+#     HEAT_Tcontrol_ALUC = f_to_c(HEAT_Tcontrol_ALUF)
+#     HEAT_Tcontrol_ALUdeadbandC = f_to_c_DB(HEAT_Tcontrol_ALUdeadbandF)
+#     HEAT_Tcontrol_LOADC = f_to_c(HEAT_Tcontrol_LOADF)
+#     HEAT_Tcontrol_LOADdeadbandC = f_to_c_DB(HEAT_Tcontrol_LOADdeadbandF)
+
+#     HEAT_TbaselineC = f_to_c(HEAT_TbaselineF)
+#     HEAT_TdeadbandC = f_to_c_DB(HEAT_TdeadbandF)
+#     HEAT_TinitC = f_to_c(HEAT_TinitF)
+
+
+#     # Cancel if failures > discovered homes - this target.
+#     # The inclusive comparison requires MORE than this many successes.
+#     MIN_INITIALIZED_HOMES = 430
+#     RELIABLE_CAPACITY_QUANTILE = 0.10
+
+#     # Keep existing setting names so callers can migrate incrementally.
+#     return {
+#         "filename": filename,
+#         "Input_folder": Input_folder,
+#         "DEFAULT_INPUT": DEFAULT_INPUT,
+#         "DEFAULT_WEATHER": DEFAULT_WEATHER,
+#         "script_dir": script_dir,
+#         "fl_dir": fl_dir,
+#         "WORKING_DIR": WORKING_DIR,
+#         "INPUT_DIR": INPUT_DIR,
+#         "WEATHER_DIR": WEATHER_DIR,
+#         "WEATHER_FILE": WEATHER_FILE,
+#         "XML_ADDRESS": XML_ADDRESS,
+#         "CSV_ADDRESS": CSV_ADDRESS,
+#         "Start": Start,
+#         "Duration": Duration,
+#         "t_res": t_res,
+#         "WH_Tcontrol_GEF": WH_Tcontrol_GEF,
+#         "WH_Tcontrol_GEdeadbandF": WH_Tcontrol_GEdeadbandF,
+#         "WH_Tcontrol_CPF": WH_Tcontrol_CPF,
+#         "WH_Tcontrol_CPdeadbandF": WH_Tcontrol_CPdeadbandF,
+#         "WH_Tcontrol_SHEDF": WH_Tcontrol_SHEDF,
+#         "WH_Tcontrol_deadbandF": WH_Tcontrol_deadbandF,
+#         "WH_Tcontrol_ALUF": WH_Tcontrol_ALUF,
+#         "WH_Tcontrol_ALUdeadbandF": WH_Tcontrol_ALUdeadbandF,
+#         "WH_Tcontrol_LOADF": WH_Tcontrol_LOADF,
+#         "WH_Tcontrol_LOADdeadbandF": WH_Tcontrol_LOADdeadbandF,
+#         "WH_TbaselineF": WH_TbaselineF,
+#         "WH_TdeadbandF": WH_TdeadbandF,
+#         "WH_Tinit": WH_Tinit,
+#         "WH_RESPONSE_MIN": WH_RESPONSE_MIN,
+#         "WH_RESPONSE_MAX": WH_RESPONSE_MAX,
+#         "AC_Tcontrol_GEF": AC_Tcontrol_GEF,
+#         "AC_Tcontrol_GEdeadbandF": AC_Tcontrol_GEdeadbandF,
+#         "AC_Tcontrol_CPF": AC_Tcontrol_CPF,
+#         "AC_Tcontrol_CPdeadbandF": AC_Tcontrol_CPdeadbandF,
+#         "AC_Tcontrol_SHEDF": AC_Tcontrol_SHEDF,
+#         "AC_Tcontrol_deadbandF": AC_Tcontrol_deadbandF,
+#         "AC_Tcontrol_ALUF": AC_Tcontrol_ALUF,
+#         "AC_Tcontrol_ALUdeadbandF": AC_Tcontrol_ALUdeadbandF,
+#         "AC_Tcontrol_LOADF": AC_Tcontrol_LOADF,
+#         "AC_Tcontrol_LOADdeadbandF": AC_Tcontrol_LOADdeadbandF,
+#         "AC_TbaselineF": AC_TbaselineF,
+#         "AC_TdeadbandF": AC_TdeadbandF,
+#         "AC_TinitF": AC_TinitF,
+#         "HEAT_Tcontrol_GEF": HEAT_Tcontrol_GEF,
+#         "HEAT_Tcontrol_GEdeadbandF": HEAT_Tcontrol_GEdeadbandF,
+#         "HEAT_Tcontrol_CPF": HEAT_Tcontrol_CPF,
+#         "HEAT_Tcontrol_CPdeadbandF": HEAT_Tcontrol_CPdeadbandF,
+#         "HEAT_Tcontrol_SHEDF": HEAT_Tcontrol_SHEDF,
+#         "HEAT_Tcontrol_deadbandF": HEAT_Tcontrol_deadbandF,
+#         "HEAT_Tcontrol_ALUF": HEAT_Tcontrol_ALUF,
+#         "HEAT_Tcontrol_ALUdeadbandF": HEAT_Tcontrol_ALUdeadbandF,
+#         "HEAT_Tcontrol_LOADF": HEAT_Tcontrol_LOADF,
+#         "HEAT_Tcontrol_LOADdeadbandF": HEAT_Tcontrol_LOADdeadbandF,
+#         "HEAT_TbaselineF": HEAT_TbaselineF,
+#         "HEAT_TdeadbandF": HEAT_TdeadbandF,
+#         "HEAT_TinitF": HEAT_TinitF,
+#         "HVAC_RESPONSE_MIN": HVAC_RESPONSE_MIN,
+#         "HVAC_RESPONSE_MAX": HVAC_RESPONSE_MAX,
+#         "dryer_duty_cycle_shed": dryer_duty_cycle_shed,
+#         "dryer_duty_cycle_cp": dryer_duty_cycle_cp,
+#         "dryer_duty_cycle_ge": dryer_duty_cycle_ge,
+#         "DEFAULT_CHARGER_POWER_KW": DEFAULT_CHARGER_POWER_KW,
+#         "DEFAULT_CAPACITY_KWH": DEFAULT_CAPACITY_KWH,
+#         "EV_SHED_PCT": EV_SHED_PCT,
+#         "EV_CP_PCT": EV_CP_PCT,
+#         "EV_GE_PCT": EV_GE_PCT,
+#         "BATTERY_PARAMS": BATTERY_PARAMS,
+#         "P_Battery_ALU_KW": P_Battery_ALU_KW,
+#         "P_Battery_LU_KW": P_Battery_LU_KW,
+#         "P_Battery_SHED_KW": P_Battery_SHED_KW,
+#         "P_Battery_CP_KW": P_Battery_CP_KW,
+#         "P_Battery_GE_KW": P_Battery_GE_KW,
+#         "P_Battery_IDLE_KW": P_Battery_IDLE_KW,
+#         "WH_SIMULATION": WH_SIMULATION,
+#         "HVAC_SIMULATION": HVAC_SIMULATION,
+#         "DRYER_SIMULATION": DRYER_SIMULATION,
+#         "EV_SIMULATION": EV_SIMULATION,
+#         "BATTERY_SIMULATION": BATTERY_SIMULATION,
+#         "WH_Tcontrol_GEC": WH_Tcontrol_GEC,
+#         "WH_Tcontrol_GEdeadbandC": WH_Tcontrol_GEdeadbandC,
+#         "WH_Tcontrol_CPC": WH_Tcontrol_CPC,
+#         "WH_Tcontrol_CPdeadbandC": WH_Tcontrol_CPdeadbandC,
+#         "WH_Tcontrol_SHEDC": WH_Tcontrol_SHEDC,
+#         "WH_Tcontrol_deadbandC": WH_Tcontrol_deadbandC,
+#         "WH_Tcontrol_ALUC": WH_Tcontrol_ALUC,
+#         "WH_Tcontrol_ALUdeadbandC": WH_Tcontrol_ALUdeadbandC,
+#         "WH_Tcontrol_LOADC": WH_Tcontrol_LOADC,
+#         "WH_Tcontrol_LOADdeadbandC": WH_Tcontrol_LOADdeadbandC,
+#         "WH_TbaselineC": WH_TbaselineC,
+#         "WH_TdeadbandC": WH_TdeadbandC,
+#         "WH_TinitC": WH_TinitC,
+#         "AC_Tcontrol_GEC": AC_Tcontrol_GEC,
+#         "AC_Tcontrol_GEdeadbandC": AC_Tcontrol_GEdeadbandC,
+#         "AC_Tcontrol_CPC": AC_Tcontrol_CPC,
+#         "AC_Tcontrol_CPdeadbandC": AC_Tcontrol_CPdeadbandC,
+#         "AC_Tcontrol_SHEDC": AC_Tcontrol_SHEDC,
+#         "AC_Tcontrol_deadbandC": AC_Tcontrol_deadbandC,
+#         "AC_Tcontrol_ALUC": AC_Tcontrol_ALUC,
+#         "AC_Tcontrol_ALUdeadbandC": AC_Tcontrol_ALUdeadbandC,
+#         "AC_Tcontrol_LOADC": AC_Tcontrol_LOADC,
+#         "AC_Tcontrol_LOADdeadbandC": AC_Tcontrol_LOADdeadbandC,
+#         "AC_TbaselineC": AC_TbaselineC,
+#         "AC_TdeadbandC": AC_TdeadbandC,
+#         "AC_TinitC": AC_TinitC,
+#         "HEAT_Tcontrol_GEC": HEAT_Tcontrol_GEC,
+#         "HEAT_Tcontrol_GEdeadbandC": HEAT_Tcontrol_GEdeadbandC,
+#         "HEAT_Tcontrol_CPC": HEAT_Tcontrol_CPC,
+#         "HEAT_Tcontrol_CPdeadbandC": HEAT_Tcontrol_CPdeadbandC,
+#         "HEAT_Tcontrol_SHEDC": HEAT_Tcontrol_SHEDC,
+#         "HEAT_Tcontrol_deadbandC": HEAT_Tcontrol_deadbandC,
+#         "HEAT_Tcontrol_ALUC": HEAT_Tcontrol_ALUC,
+#         "HEAT_Tcontrol_ALUdeadbandC": HEAT_Tcontrol_ALUdeadbandC,
+#         "HEAT_Tcontrol_LOADC": HEAT_Tcontrol_LOADC,
+#         "HEAT_Tcontrol_LOADdeadbandC": HEAT_Tcontrol_LOADdeadbandC,
+#         "HEAT_TbaselineC": HEAT_TbaselineC,
+#         "HEAT_TdeadbandC": HEAT_TdeadbandC,
+#         "HEAT_TinitC": HEAT_TinitC,
+#         "REG_TYPE": REG_TYPE,
+#         "REG_SIGNAL": REG_SIGNAL,
+#         "MIN_HOLD_STEPS": MIN_HOLD_STEPS,
+#         "MIN_HOLD_MINUTES": MIN_HOLD_MINUTES,
+#         "CONTROL_INTERVAL_STEPS": CONTROL_INTERVAL_STEPS,
+#         "ACTIVE_POWER_THRESHOLD_KW": ACTIVE_POWER_THRESHOLD_KW,
+#         "EXPECTED_ON_POWER_KW": EXPECTED_ON_POWER_KW,
+#         "FEEDBACK_GAIN": FEEDBACK_GAIN,
+#         "REGULATION_CAPACITY_FRACTION": 1.0,
+#         "REGULATION_CAPACITY_MODE": "asymmetric",
+#         "ENERGY_AWARE_DISPATCH": True,
+#         "ENERGY_RECOVERY_HOURS": 2.0,
+#         "CONTINUOUS_POWER_CONTROL": True,
+#         "CAUSAL_LOOKAHEAD": True,
+#         "TRACKING_DEADBAND_KW": TRACKING_DEADBAND_KW,
+#         "MAX_RESPONSE_CHANGE_KW_PER_INTERVAL": MAX_RESPONSE_CHANGE_KW_PER_INTERVAL,
+#         "RELIABLE_CAPACITY_QUANTILE": RELIABLE_CAPACITY_QUANTILE,
+#         "MIN_INITIALIZED_HOMES": MIN_INITIALIZED_HOMES,
+#         # Runtime settings do not change the physical model or control cadence.
+#         "FLEET_WORKERS": 8,
+#         "NUMERICAL_THREADS": 2,
+#         "REG_DIR": REG_DIR,
+#         "REG_ADDRESS": REG_ADDRESS,
+#     }
 
 
 

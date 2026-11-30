@@ -10,7 +10,28 @@ import C1_parse_OCHRE_data_final as c1
 import C4_Performance_Score as c4
 import C5_Normalized_Reg_Plt as c5
 
-def main(output_folder, parameters, show_plots=False):
+IDEAL_BATTERY_BENCHMARK = {
+    "season": "Summer",
+    "weekday": True,
+    "regulation_start_time": "17:00",
+    "regulation_duration_minutes": 120,
+    "selected_device": "Battery",
+    "device_parameters": {
+        "physical": {
+            "rated_power_kw": 10.5,
+            "usable_energy_capacity_kwh": 3.0,
+        },
+        "controller": {
+            "soc_operating_range_pct": 100,
+            "response_time_s": 0,
+            "control_interval_s": 60,
+            "recovery_rate_kw": 10.0,
+        },
+    },
+}
+
+
+def main(output_folder, parameters, show_plots=False, *, ideal_battery_benchmark=False):
     output_folder = Path(output_folder).expanduser()
     if not output_folder.is_absolute():
         output_folder = Path(__file__).resolve().parent.parent / output_folder
@@ -132,6 +153,10 @@ def main(output_folder, parameters, show_plots=False):
 
     regulation_config["REGULATION_CAPACITY_MODE"] = "auto"
     regulation_config["REGULATION_CAPACITY_FRACTION"] = 1.0
+    if ideal_battery_benchmark:
+        regulation_config["REGULATION_CAPACITY_MODE"] = "symmetric"
+        regulation_config["FEEDBACK_GAIN"] = 1.0
+        regulation_config["TRACKING_DEADBAND_KW"] = 0.0
     report_overall(45, "Running regulation simulation")
     regulation_summary, results_dir = regulation.main(
         baseline_run_id=run_id,
@@ -184,16 +209,27 @@ if __name__ == "__main__":
         action="store_true",
         help="Display the C5 normalized regulation plot (always saved to Ready_data).",
     )
-    parser.add_argument(
+    parameter_source = parser.add_mutually_exclusive_group(required=True)
+    parameter_source.add_argument(
         "--params",
-        required=True,
         help="JSON dictionary of parameters for the simulation"
+    )
+    parameter_source.add_argument(
+        "--ideal-battery-benchmark",
+        action="store_true",
+        help="Run the ideal battery benchmark with a one-hour sine period.",
     )
 
     parser.add_argument("--results-file", type=Path, help="Write completed results as JSON")
     args = parser.parse_args()
 
-    results = main(args.output_folder, json.loads(args.params), show_plots=args.show_plots)
+    parameters = IDEAL_BATTERY_BENCHMARK if args.ideal_battery_benchmark else json.loads(args.params)
+    results = main(
+        args.output_folder,
+        parameters,
+        show_plots=args.show_plots,
+        ideal_battery_benchmark=args.ideal_battery_benchmark,
+    )
     if args.results_file:
         args.results_file.write_text(json.dumps(results, allow_nan=False), encoding="utf-8")
 
