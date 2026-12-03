@@ -1,7 +1,9 @@
 """Compare hourly CAISO ACE with asymmetric OCHRE frequency response.
 
 Runs one baseline per season and tests separated FFT bins individually using
-E4's lead-in and scoring. By default, assesses all 24 hours in both seasons.
+E4's lead-in and scoring. Each hour sweeps from low to high frequency and
+stops at its first score below the threshold. By default, assesses all 24
+hours in both seasons.
 
 ACE uses the first complete weekday in July or January and is paired with
 the simulated day by clock hour. The capacity bars compare peak requested
@@ -73,6 +75,7 @@ def plot_hour(output, season, ace_start, start, capacities, spectrum, threshold)
         'partial_headroom': ('^', 'tab:blue', 'C4 pass, partial bin amplitude fits'),
         'zero_headroom': ('s', 'tab:orange', 'C4 pass, zero two-way hourly headroom'),
         'failed': ('x', 'tab:red', 'C4 below threshold'),
+        'skipped_after_failure': ('o', '0.5', 'Skipped after first failure'),
         'unscorable': ('D', 'tab:purple', 'Trial could not be scored'),
     }
     for status, (marker, color, label) in styles.items():
@@ -120,14 +123,17 @@ def assess_hour(engines, baseline_dir, reference, output, season, ace_kw, capaci
             performance = float(score.Performance)
             if not np.isfinite(performance):
                 raise ValueError('C4 score is nonfinite')
-            elapsed = (response.Time - start).dt.total_seconds().to_numpy() / 60
-            measurements = bode.fit_response(elapsed, response['Regulation Signal'].to_numpy(),
-                                             response.normalized_actual_response.to_numpy(), frequency)
         except ValueError as exc:
             spectrum.loc[index, ['status', 'reason']] = ['unscorable', str(exc)]
             spectrum.to_csv(spectrum_path, index=False)
             print(f'  Unscorable: {exc}', flush=True)
             continue
+        elapsed = (response.Time - start).dt.total_seconds().to_numpy() / 60
+        try:
+            measurements = bode.fit_response(elapsed, response['Regulation Signal'].to_numpy(),
+                                             response.normalized_actual_response.to_numpy(), frequency)
+        except ValueError as exc:
+            measurements = dict(magnitude_db=None, phase_degrees=None, fit_error=str(exc))
         share = min(1., headroom / amplitude)
         passed = performance >= args.threshold
         status = 'failed'
@@ -144,6 +150,9 @@ def assess_hour(engines, baseline_dir, reference, output, season, ace_kw, capaci
         spectrum.to_csv(spectrum_path, index=False)
         pd.DataFrame(rows).to_csv(output / 'frequency_results.csv', index=False)
         print(f'  C4 score {performance:.4f} | {"PASS" if passed else "FAIL"}', flush=True)
+        if not passed:
+            spectrum.loc[spectrum.status.eq('selected'), 'status'] = 'skipped_after_failure'
+            break
 
     spectrum.to_csv(spectrum_path, index=False)
     if rows:
